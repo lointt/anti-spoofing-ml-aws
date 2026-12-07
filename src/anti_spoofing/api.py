@@ -11,7 +11,7 @@ import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import joblib
 import pandas as pd
@@ -25,7 +25,7 @@ from anti_spoofing.features import (
     compute_velocity_kmh,
     haversine_km,
 )
-from anti_spoofing.schema import GeolocationEvent, MODEL_FEATURES
+from anti_spoofing.schema import MODEL_FEATURES, GeolocationEvent
 from anti_spoofing.state_store import (
     DynamoDBStateStore,
     InMemoryStateStore,
@@ -177,7 +177,7 @@ class ModelService:
         )
 
 
-def create_app(model_service: Optional[ModelService] = None) -> FastAPI:
+def create_app(model_service: ModelService | None = None) -> FastAPI:
     """FastAPI app factory supporting dependency injection for clean pytest testing."""
     state: dict[str, Any] = {"service": model_service}
 
@@ -207,7 +207,7 @@ def create_app(model_service: Optional[ModelService] = None) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict[str, Any]:
-        svc: Optional[ModelService] = state["service"]
+        svc: ModelService | None = state["service"]
         if svc is None:
             raise HTTPException(status_code=503, detail="Model service not initialized")
         return {
@@ -219,7 +219,7 @@ def create_app(model_service: Optional[ModelService] = None) -> FastAPI:
 
     @app.post("/predict", response_model=PredictionResponse)
     def predict(event: GeolocationEvent) -> PredictionResponse:
-        svc: Optional[ModelService] = state["service"]
+        svc: ModelService | None = state["service"]
         if svc is None:
             raise HTTPException(status_code=503, detail="Model service not initialized")
         return svc.predict(event)

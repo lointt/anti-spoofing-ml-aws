@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Optional, Protocol
+from typing import Any, Protocol
 
 import boto3
 
@@ -28,19 +28,19 @@ TTL_SECONDS_30_DAYS = 30 * 24 * 3600
 @dataclass
 class UserLocationState:
     user_id_hash: str
-    last_gps_lat: Optional[float] = None
-    last_gps_lon: Optional[float] = None
-    last_ts_epoch: Optional[float] = None
+    last_gps_lat: float | None = None
+    last_gps_lon: float | None = None
+    last_ts_epoch: float | None = None
     recent_coords: list[tuple[float, float]] = field(default_factory=list)
 
 
 class StateStore(Protocol):
-    def get_user_state(self, user_id_hash: str) -> Optional[UserLocationState]: ...
+    def get_user_state(self, user_id_hash: str) -> UserLocationState | None: ...
     def update_user_state(
         self,
         user_id_hash: str,
-        gps_lat: Optional[float],
-        gps_lon: Optional[float],
+        gps_lat: float | None,
+        gps_lon: float | None,
         ts_epoch: float,
     ) -> None: ...
 
@@ -51,14 +51,14 @@ class InMemoryStateStore:
     def __init__(self) -> None:
         self._store: dict[str, UserLocationState] = {}
 
-    def get_user_state(self, user_id_hash: str) -> Optional[UserLocationState]:
+    def get_user_state(self, user_id_hash: str) -> UserLocationState | None:
         return self._store.get(user_id_hash)
 
     def update_user_state(
         self,
         user_id_hash: str,
-        gps_lat: Optional[float],
-        gps_lon: Optional[float],
+        gps_lat: float | None,
+        gps_lon: float | None,
         ts_epoch: float,
     ) -> None:
         existing = self._store.get(user_id_hash)
@@ -83,7 +83,7 @@ class DynamoDBStateStore:
         self.table_name = table_name
         self._table = boto3.resource("dynamodb", region_name=region_name).Table(table_name)
 
-    def get_user_state(self, user_id_hash: str) -> Optional[UserLocationState]:
+    def get_user_state(self, user_id_hash: str) -> UserLocationState | None:
         resp = self._table.get_item(Key={"user_id_hash": user_id_hash})
         item = resp.get("Item")
         if not item:
@@ -102,8 +102,8 @@ class DynamoDBStateStore:
     def update_user_state(
         self,
         user_id_hash: str,
-        gps_lat: Optional[float],
-        gps_lon: Optional[float],
+        gps_lat: float | None,
+        gps_lon: float | None,
         ts_epoch: float,
     ) -> None:
         existing = self.get_user_state(user_id_hash)
@@ -132,7 +132,7 @@ class S3PredictionLogger:
 
     def __init__(
         self,
-        bucket: Optional[str],
+        bucket: str | None,
         prefix: str = "prediction-logs",
         region_name: str = "ap-southeast-1",
     ) -> None:
@@ -156,5 +156,5 @@ class S3PredictionLogger:
                 Body=json.dumps(record, default=str).encode("utf-8"),
                 ContentType="application/json",
             )
-        except Exception as exc:  # pragma: no cover - never fail online prediction on logging error
+        except Exception as exc:  # noqa: BLE001  # pragma: no cover - never fail online prediction on logging error
             logger.warning("Failed to write prediction log to S3: %s", exc)

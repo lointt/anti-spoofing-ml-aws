@@ -13,7 +13,6 @@ from __future__ import annotations
 import hashlib
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -48,9 +47,9 @@ class GeolocationEvent(BaseModel):
     timestamp: datetime = Field(..., description="UTC event timestamp")
 
     # GPS telemetry (nullable in real-world traffic)
-    gps_lat: Optional[float] = Field(None, ge=-90.0, le=90.0)
-    gps_lon: Optional[float] = Field(None, ge=-180.0, le=180.0)
-    gps_accuracy_m: Optional[float] = Field(None, ge=0.0)
+    gps_lat: float | None = Field(None, ge=-90.0, le=90.0)
+    gps_lon: float | None = Field(None, ge=-180.0, le=180.0)
+    gps_accuracy_m: float | None = Field(None, ge=0.0)
 
     # IP geolocation telemetry
     ip_lat: float = Field(..., ge=-90.0, le=90.0)
@@ -108,4 +107,4 @@ METADATA_ONLY_COLUMNS: set[str] = {
 
 def hash_pii(raw_value: str, salt: str = "geocomply-anti-spoofing-v1") -> str:
     """Deterministically hash PII identifiers using SHA-256."""
-    return hashlib.sha256(f"{salt}:{raw_value}".encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(f"{salt}:{raw_value}".encode()).hexdigest()[:16]

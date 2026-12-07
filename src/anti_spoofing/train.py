@@ -143,7 +143,7 @@ def find_threshold_for_target_fpr(
     target_fpr: float = 0.01,
 ) -> float:
     """Select the lowest score threshold whose Validation FPR <= target_fpr (maximizing Recall)."""
-    fpr, tpr, thresholds = roc_curve(y_true, scores)
+    fpr, _tpr, thresholds = roc_curve(y_true, scores)
     valid_idx = np.where(fpr <= target_fpr)[0]
     if len(valid_idx) == 0:
         return float(np.max(scores))
@@ -188,7 +188,7 @@ def evaluate_model(
     test_scores = get_risk_scores(model_name, pipeline, X_test)
     test_preds = (test_scores >= threshold).astype(int)
 
-    tn, fp, fn, tp = confusion_matrix(y_test, test_preds, labels=[0, 1]).ravel()
+    tn, fp, _fn, _tp = confusion_matrix(y_test, test_preds, labels=[0, 1]).ravel()
     test_fpr = float(fp / max(fp + tn, 1))
 
     metrics: dict[str, float] = {

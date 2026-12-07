@@ -8,7 +8,11 @@ import numpy as np
 import pandas as pd
 
 from anti_spoofing.schema import IPType, OSType, SpoofingType
-from anti_spoofing.train import find_threshold_for_target_fpr, time_based_split, train_and_evaluate_all
+from anti_spoofing.train import (
+    find_threshold_for_target_fpr,
+    time_based_split,
+    train_and_evaluate_all,
+)
 
 
 def _make_sample_gold_df(n_rows: int = 800, seed: int = 42) -> pd.DataFrame:

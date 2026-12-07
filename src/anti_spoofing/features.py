@@ -8,16 +8,16 @@ training-serving skew.
 from __future__ import annotations
 
 import math
-from typing import Optional, Sequence
+from collections.abc import Sequence
 
 EARTH_RADIUS_KM = 6371.0088
 
 
 def haversine_km(
-    lat1: Optional[float],
-    lon1: Optional[float],
-    lat2: Optional[float],
-    lon2: Optional[float],
+    lat1: float | None,
+    lon1: float | None,
+    lat2: float | None,
+    lon2: float | None,
 ) -> float:
     """Calculate great-circle distance in kilometers between two WGS84 coordinates.
 
@@ -40,7 +40,7 @@ def haversine_km(
 
 def compute_velocity_kmh(
     distance_km: float,
-    delta_seconds: Optional[float],
+    delta_seconds: float | None,
     min_delta_seconds: float = 1.0,
 ) -> float:
     """Compute travel velocity in km/h from previous check-in.
@@ -67,16 +67,16 @@ def compute_gps_ip_mismatch_ratio(
     return gps_ip_distance_km / max(ip_accuracy_km, 1.0)
 
 
-def expected_utc_offset_from_lon(lon: Optional[float]) -> Optional[int]:
+def expected_utc_offset_from_lon(lon: float | None) -> int | None:
     """Approximate expected solar/standard UTC offset from longitude."""
     if lon is None or math.isnan(lon):
         return None
-    return int(round(lon / 15.0))
+    return round(lon / 15.0)
 
 
 def compute_timezone_mismatch_hours(
     client_timezone_offset: int,
-    gps_lon: Optional[float],
+    gps_lon: float | None,
     ip_lon: float,
 ) -> float:
     """Absolute difference in hours between reported client timezone and location longitude."""

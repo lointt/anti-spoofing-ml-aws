@@ -14,7 +14,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-from pyspark.sql import Column, DataFrame, SparkSession, Window, functions as F
+from pyspark.sql import Column, DataFrame, SparkSession, Window
+from pyspark.sql import functions as F
 
 EARTH_RADIUS_KM = 6371.0088
 

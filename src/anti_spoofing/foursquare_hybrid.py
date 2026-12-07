@@ -25,7 +25,6 @@ from __future__ import annotations
 import argparse
 import uuid
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -45,7 +44,7 @@ FAR_US_COORDS: list[tuple[float, float, int]] = [
 ]
 
 
-def load_foursquare_nyc(csv_path: Path, max_rows: Optional[int] = None) -> pd.DataFrame:
+def load_foursquare_nyc(csv_path: Path, max_rows: int | None = None) -> pd.DataFrame:
     """Load and validate raw Foursquare NYC CSV."""
     df = pd.read_csv(csv_path, nrows=max_rows)
     missing = REQUIRED_FOURSQUARE_COLS - set(df.columns)

@@ -23,7 +23,6 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -64,7 +63,7 @@ def generate_events(
     missing_gps_rate: float = 0.05,
     duplicate_rate: float = 0.01,
     seed: int = 42,
-    start_date: Optional[datetime] = None,
+    start_date: datetime | None = None,
 ) -> pd.DataFrame:
     """Generate realistic Bronze-layer geolocation events with hard negatives & spoofing."""
     rng = np.random.default_rng(seed)
